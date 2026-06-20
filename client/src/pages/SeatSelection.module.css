@@ -1,0 +1,151 @@
+.page {
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  text-align: center;
+}
+
+.eventName {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.eventMeta {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+
+.gridSection {
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+
+.sectionTitle {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.reservationBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--primary-light);
+  border-radius: var(--radius);
+  flex-wrap: wrap;
+}
+
+.reservedText {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.cancelBtn {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--border);
+  padding: 6px 16px;
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+}
+
+.cancelBtn:hover:not(:disabled) {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  flex-wrap: wrap;
+}
+
+.selectionInfo {
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+.hint {
+  color: var(--text-light);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.reserveBtn,
+.confirmBtn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  transition: all var(--transition);
+}
+
+.reserveBtn {
+  background: var(--primary);
+}
+
+.reserveBtn:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.reserveBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.confirmBtn {
+  background: var(--success);
+}
+
+.confirmBtn:hover:not(:disabled) {
+  background: #059669;
+}
+
+.confirmBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+
+  .reservationBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cancelBtn {
+    margin-left: 0;
+  }
+}
