@@ -1,3 +1,4 @@
+// Main Express app setup — configures middleware, mounts all route groups, and exports the app for server.js.
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -17,10 +18,15 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+// Security headers via Helmet
 app.use(helmet());
+// Enable CORS for cross-origin requests
 app.use(cors());
+// Parse incoming JSON request bodies
 app.use(express.json());
+// Log every incoming request (method, URL, response time)
 app.use(requestLogger);
+// Apply rate limiting to all /api routes
 app.use('/api', apiLimiter);
 
 app.get('/api/health', (req, res) => {

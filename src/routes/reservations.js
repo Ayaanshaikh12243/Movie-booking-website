@@ -1,3 +1,4 @@
+// Reservation routes — authenticated endpoints to temporarily reserve seats for an event.
 const { Router } = require('express');
 const { body } = require('express-validator');
 const validate = require('../middleware/validate');
@@ -6,8 +7,10 @@ const reservationController = require('../controllers/reservationController');
 
 const router = Router();
 
+// All reservation routes require a valid JWT
 router.use(authenticate);
 
+// POST / — reserve one or more seats for an event (held temporarily until confirmed or expired)
 router.post(
   '/',
   [

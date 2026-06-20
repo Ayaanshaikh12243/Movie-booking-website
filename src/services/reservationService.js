@@ -1,3 +1,4 @@
+// Manages temporary seat reservations. Reserves seats for a user for a limited time before they expire.
 const mongoose = require('mongoose');
 const Seat = require('../models/Seat');
 const Reservation = require('../models/Reservation');
@@ -6,6 +7,7 @@ const AppError = require('../utils/AppError');
 const RESERVATION_TTL_MS =
   (parseInt(process.env.RESERVATION_TTL_MINUTES, 10) || 10) * 60 * 1000;
 
+// Reserves selected seats for a user within a transaction. Throws if seats are already taken.
 const reserveSeats = async ({ userId, eventId, seatNumbers }) => {
   const session = await mongoose.startSession();
   session.startTransaction();

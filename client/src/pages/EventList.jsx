@@ -1,3 +1,6 @@
+// Event list page - displays all events with search and filter controls.
+// Fetches events and analytics data on mount, shows skeleton loading state.
+// Renders a grid of EventCard components or an EmptyState when no events match.
 import { useState, useEffect, useCallback } from 'react';
 import { eventAPI, analyticsAPI } from '../services/api';
 import EventCard from '../components/EventCard';
@@ -8,6 +11,7 @@ import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../utils/helpers';
 import styles from './EventList.module.css';
 
+// Main component that renders the search bar, filter dropdown, and event grid.
 export default function EventList() {
   const [events, setEvents] = useState([]);
   const [analytics, setAnalytics] = useState([]);

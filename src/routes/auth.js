@@ -1,3 +1,4 @@
+// Auth routes — handles user registration and login with input validation.
 const { Router } = require('express');
 const { body } = require('express-validator');
 const validate = require('../middleware/validate');
@@ -5,6 +6,7 @@ const authController = require('../controllers/authController');
 
 const router = Router();
 
+// POST /register — create a new user account (name, email, password)
 router.post(
   '/register',
   [
@@ -18,6 +20,7 @@ router.post(
   authController.register
 );
 
+// POST /login — authenticate with email and password, returns a JWT
 router.post(
   '/login',
   [

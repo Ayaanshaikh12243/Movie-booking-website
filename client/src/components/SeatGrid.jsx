@@ -1,8 +1,11 @@
+// Interactive seat map grid. Groups seats into rows, shows categories (VIP/Premium/Regular),
+// and allows selecting/deselecting seats. Includes a legend and a "Suggest Best Seats" button.
 import { useMemo } from 'react';
 import styles from './SeatGrid.module.css';
 
 const SEATS_PER_ROW = 10;
 
+// Main seat selection grid - renders rows of seats with click handlers and disabled states.
 export default function SeatGrid({ seats = [], selectedSeats = [], onToggleSeat, onSuggestSeats, disabled = false }) {
   const rows = useMemo(() => {
     if (!seats.length) return [];

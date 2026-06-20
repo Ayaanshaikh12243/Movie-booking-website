@@ -1,3 +1,6 @@
+// Booking history page - lists all of the user's past and current bookings/reservations.
+// Each booking card shows event name, date, venue, seats, status badge, and total price.
+// Clicking a card navigates to the full booking detail page.
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { bookingHistoryAPI } from '../services/api';
@@ -13,6 +16,7 @@ const statusConfig = {
   expired: { label: 'Expired', className: 'statusExpired' },
 };
 
+// Main component that renders the list of booking cards with status badges.
 export default function BookingHistory() {
   const { addToast } = useToast();
   const [bookings, setBookings] = useState([]);

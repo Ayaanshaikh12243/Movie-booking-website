@@ -1,3 +1,6 @@
+// This file defines the Waitlist schema and model for MongoDB.
+// It stores emails of users waiting for seats on sold-out events.
+
 const mongoose = require('mongoose');
 
 const waitlistSchema = new mongoose.Schema({

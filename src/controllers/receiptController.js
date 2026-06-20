@@ -1,9 +1,12 @@
+// Generates and downloads a PDF receipt for a confirmed booking.
+// Validates ownership, fetches event/seat data, and produces the PDF.
 const receiptService = require('../services/receiptService');
 const Seat = require('../models/Seat');
 const Reservation = require('../models/Reservation');
 const Event = require('../models/Event');
 const AppError = require('../utils/AppError');
 
+// Downloads a PDF receipt for a booking, accessible only by the booking's owner.
 const downloadReceipt = async (req, res, next) => {
   try {
     const reservation = await Reservation.findOne({ _id: req.params.id, userId: req.user._id }).lean();

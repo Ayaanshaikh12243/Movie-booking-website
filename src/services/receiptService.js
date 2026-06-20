@@ -1,5 +1,7 @@
+// Generates a PDF booking receipt with event details, seat numbers, and total amount.
 const PDFDocument = require('pdfkit');
 
+// Builds a PDF receipt as a Buffer using PDFKit with styled layout and event/booking details.
 const generateReceiptPDF = ({ bookingId, eventName, venue, dateTime, seatNumbers, totalAmount, bookingDate, userName }) => {
   return new Promise((resolve, reject) => {
     try {

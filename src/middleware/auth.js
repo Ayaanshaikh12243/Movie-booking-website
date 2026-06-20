@@ -1,6 +1,12 @@
+// File: auth.js — Checks if the user is logged in by verifying their JWT token.
+// If valid, attaches the user data to the request and lets the request through.
+// If invalid or missing, returns a 401 error.
+
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+// Checks the Authorization header for a valid Bearer JWT token.
+// Finds the user in the database and attaches it to req.user.
 const authenticate = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;

@@ -1,3 +1,6 @@
+// Event detail page - shows full info for a single event including occupancy analytics.
+// Allows users to select seats or join a waitlist if the event is sold out.
+// Redirects to login if an unauthenticated user tries to book.
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { eventAPI, analyticsAPI, waitlistAPI } from '../services/api';
@@ -9,6 +12,7 @@ import Loader from '../components/Loader';
 import ProgressBar from '../components/ProgressBar';
 import styles from './EventDetail.module.css';
 
+// Main component that renders event details, progress bar, and action buttons.
 export default function EventDetail() {
   const { id } = useParams();
   const { isAuthenticated, user } = useAuth();

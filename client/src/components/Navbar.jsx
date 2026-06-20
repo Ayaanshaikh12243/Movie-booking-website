@@ -1,3 +1,6 @@
+// Top navigation bar with links to Events, Dashboard, My Bookings, Login/Register.
+// Shows user name, dark mode toggle, and logout when authenticated.
+// Includes a hamburger menu for mobile responsiveness.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -5,6 +8,7 @@ import { useToast } from '../hooks/useToast';
 import DarkModeToggle from './DarkModeToggle';
 import styles from './Navbar.module.css';
 
+// Main navigation component - renders links, auth controls, and dark mode toggle.
 export default function Navbar() {
   const { isAuthenticated, user, logout } = useAuth();
   const { addToast } = useToast();

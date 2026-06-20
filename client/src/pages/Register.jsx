@@ -1,3 +1,6 @@
+// Registration page - lets new users create an account with name, email, and password.
+// Validates input fields (name length, password match, etc.) before submitting.
+// Redirects authenticated users to the home page.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -6,6 +9,7 @@ import { authAPI } from '../services/api';
 import { getErrorMessage } from '../utils/helpers';
 import styles from './Register.module.css';
 
+// Main component that renders the registration form and handles submission.
 export default function Register() {
   const { login, isAuthenticated } = useAuth();
   const { addToast } = useToast();

@@ -1,3 +1,6 @@
+// This file defines the Event schema and model for MongoDB.
+// It stores event details like name, date, venue, and total seat count.
+
 const mongoose = require('mongoose');
 
 const eventSchema = new mongoose.Schema({

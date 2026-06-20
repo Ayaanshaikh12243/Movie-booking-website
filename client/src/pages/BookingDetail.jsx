@@ -1,3 +1,6 @@
+// Booking detail page - shows full details for a single booking including seat analytics.
+// Displays event info, seat numbers, total price, status, and a progress bar for occupancy.
+// Allows downloading a PDF receipt if the booking status is "booked".
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { bookingHistoryAPI } from '../services/api';
@@ -7,6 +10,7 @@ import Loader from '../components/Loader';
 import ProgressBar from '../components/ProgressBar';
 import styles from './BookingDetail.module.css';
 
+// Main component that renders the booking details card, seat analytics, and download button.
 export default function BookingDetail() {
   const { id } = useParams();
   const { addToast } = useToast();

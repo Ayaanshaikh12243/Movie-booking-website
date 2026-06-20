@@ -1,8 +1,10 @@
+// Converts a temporary reservation into a confirmed booking. Marks seats as permanently booked.
 const mongoose = require('mongoose');
 const Seat = require('../models/Seat');
 const Reservation = require('../models/Reservation');
 const AppError = require('../utils/AppError');
 
+// Confirms a reservation by marking its seats as "booked" and deleting the reservation record.
 const confirmBooking = async ({ userId, reservationId }) => {
   const session = await mongoose.startSession();
   session.startTransaction();

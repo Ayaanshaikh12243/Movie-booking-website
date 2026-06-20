@@ -1,6 +1,9 @@
+// Countdown timer that shows MM:SS remaining until a given expiration time.
+// Calls onExpire callback when time runs out and turns red under 60 seconds.
 import { useState, useEffect, useRef } from 'react';
 import styles from './Timer.module.css';
 
+// Displays a live countdown and triggers onExpire when the timer hits zero.
 export default function Timer({ expiresAt, onExpire }) {
   const [timeLeft, setTimeLeft] = useState(null);
   const expiredRef = useRef(false);

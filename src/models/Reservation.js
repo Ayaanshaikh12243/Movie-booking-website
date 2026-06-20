@@ -1,3 +1,6 @@
+// This file defines the Reservation schema and model for MongoDB.
+// It stores temporary seat holds linked to a user and event, with an expiry time.
+
 const mongoose = require('mongoose');
 
 const reservationSchema = new mongoose.Schema({

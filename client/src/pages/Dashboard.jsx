@@ -1,3 +1,6 @@
+// Dashboard page - shows the authenticated user's stats, upcoming events, and recent activity.
+// Fetches dashboard data on mount and displays a skeleton loader while loading.
+// Provides quick links to browse events and view full booking history.
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { dashboardAPI } from '../services/api';
@@ -9,6 +12,7 @@ import EmptyState from '../components/EmptyState';
 import ActivityTimeline from '../components/ActivityTimeline';
 import styles from './Dashboard.module.css';
 
+// Main component that renders the stats cards, upcoming events list, and activity timeline.
 export default function Dashboard() {
   const { user } = useAuth();
   const { addToast } = useToast();

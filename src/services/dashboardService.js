@@ -1,9 +1,11 @@
+// Aggregates user-specific stats, upcoming events, recent activity, and total spending for the dashboard.
 const mongoose = require('mongoose');
 const Seat = require('../models/Seat');
 const Event = require('../models/Event');
 const Reservation = require('../models/Reservation');
 const Activity = require('../models/Activity');
 
+// Builds the dashboard data: reservation stats, recent activity, and upcoming events for the user.
 const getDashboard = async (userId) => {
   const now = new Date();
 

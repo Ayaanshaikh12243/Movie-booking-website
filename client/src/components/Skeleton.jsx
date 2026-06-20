@@ -1,5 +1,8 @@
+// Skeleton loading placeholders for cards, seat grids, and dashboard layouts.
+// Provides three variants: SkeletonCard, SkeletonSeatGrid, and SkeletonDashboard.
 import styles from './Skeleton.module.css';
 
+// Placeholder card with animated lines matching the EventCard layout.
 export function SkeletonCard() {
   return (
     <div className={styles.card}>
@@ -13,6 +16,7 @@ export function SkeletonCard() {
   );
 }
 
+// Placeholder seat grid with 5 rows of 10 animated seat blocks.
 export function SkeletonSeatGrid() {
   return (
     <div className={styles.seatGrid}>
@@ -30,6 +34,7 @@ export function SkeletonSeatGrid() {
   );
 }
 
+// Placeholder dashboard with stat cards and a large content area.
 export function SkeletonDashboard() {
   return (
     <div className={styles.dashboard}>

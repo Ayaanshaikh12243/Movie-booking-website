@@ -1,3 +1,6 @@
+// Seat selection page - displays an interactive seat grid for a specific event.
+// Handles reserving seats, confirming bookings, and managing reservation expiry.
+// Persists active reservations in sessionStorage so they survive page refresh.
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { eventAPI, reservationAPI, bookingAPI } from '../services/api';
@@ -12,6 +15,7 @@ import styles from './SeatSelection.module.css';
 
 const STORAGE_KEY = 'activeReservation';
 
+// Main component that renders the seat grid, timer, and reserve/confirm buttons.
 export default function SeatSelection() {
   const { id } = useParams();
   const navigate = useNavigate();

@@ -1,3 +1,8 @@
+// File: errorHandler.js — Global error-handling middleware for Express.
+// Catches errors thrown in routes, normalizes them, and sends a consistent JSON response.
+
+// Central error handler: translates Mongoose validation errors, duplicate key errors,
+// and CastErrors into proper HTTP status codes and readable messages.
 const errorHandler = (err, req, res, next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal Server Error';

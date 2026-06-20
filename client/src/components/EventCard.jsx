@@ -1,7 +1,10 @@
+// Displays a single event as a clickable card with date, time, venue, and occupancy bar.
+// Shows "Fast Selling" and "Only X left" badges when relevant.
 import { Link } from 'react-router-dom';
 import { formatShortDate, formatTime } from '../utils/helpers';
 import styles from './EventCard.module.css';
 
+// Card component linking to the event detail page, showing event info and occupancy analytics.
 export default function EventCard({ event, analytics }) {
   const occ = analytics?.occupancy ?? 0;
   const avail = analytics?.availableSeats ?? event.totalSeats;

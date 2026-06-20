@@ -1,9 +1,11 @@
+// Database seed script — creates sample events with seat layouts (vip/premium/regular) for development/testing.
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const mongoose = require('mongoose');
 const Event = require('../src/models/Event');
 const Seat = require('../src/models/Seat');
 const connectDB = require('../src/config/db');
 
+// Sample event data to populate the database
 const events = [
   {
     name: 'Rock Concert: The Amplifiers',
@@ -43,6 +45,7 @@ const events = [
   },
 ];
 
+// Main seed function — clears existing data, creates events and seats with pricing categories
 async function seed() {
   try {
     await connectDB();
@@ -55,6 +58,7 @@ async function seed() {
     for (const eventData of events) {
       const event = await Event.create(eventData);
 
+      // Generate seats with tiered categories: vip (top 15%), premium (next 20%), regular (remaining)
       const seats = [];
       const prices = { vip: 150, premium: 100, regular: 50 };
       for (let i = 1; i <= event.totalSeats; i++) {

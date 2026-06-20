@@ -1,8 +1,11 @@
+// Handles temporary seat reservations. Reserves seats and logs the activity
+// before sending back reservation details with an expiration time.
 const reservationService = require('../services/reservationService');
 const activityService = require('../services/activityService');
 const Event = require('../models/Event');
 const { success } = require('../utils/response');
 
+// Reserves a set of seats for an event for the logged-in user.
 const reserveSeats = async (req, res, next) => {
   try {
     const { eventId, seatNumbers } = req.body;

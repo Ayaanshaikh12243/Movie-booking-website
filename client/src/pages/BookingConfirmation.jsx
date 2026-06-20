@@ -1,3 +1,6 @@
+// Booking confirmation page - shows a success receipt after a booking is confirmed.
+// Displays booking details (event, venue, seats, total price) and allows PDF download.
+// Redirects to home if no booking state is present (e.g., direct URL access).
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { formatDate, formatSeatNumbers } from '../utils/helpers';
@@ -5,6 +8,7 @@ import { bookingHistoryAPI } from '../services/api';
 import { useToast } from '../hooks/useToast';
 import styles from './BookingConfirmation.module.css';
 
+// Main component that renders the receipt card and download/action links.
 export default function BookingConfirmation() {
   const location = useLocation();
   const navigate = useNavigate();

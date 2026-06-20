@@ -1,6 +1,9 @@
+// Toast notification overlay that displays success, error, info, and warning messages.
+// Each toast has a close button and auto-dismisses via the useToast hook.
 import { useToast } from '../hooks/useToast';
 import styles from './Toast.module.css';
 
+// Renders a stack of toast notifications at the top of the page.
 export default function Toast() {
   const { toasts, removeToast } = useToast();
 

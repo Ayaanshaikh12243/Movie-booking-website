@@ -1,9 +1,12 @@
+// Confirms a previously reserved booking. Computes the total price from seat data
+// and logs the activity for the user's history.
 const bookingService = require('../services/bookingService');
 const activityService = require('../services/activityService');
 const Seat = require('../models/Seat');
 const Reservation = require('../models/Reservation');
 const { success } = require('../utils/response');
 
+// Finalizes a booking from a reservation ID and returns the booking result with total price.
 const confirmBooking = async (req, res, next) => {
   try {
     const { reservationId } = req.body;

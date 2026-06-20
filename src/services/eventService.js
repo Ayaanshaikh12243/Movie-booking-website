@@ -1,5 +1,7 @@
+// Fetches events from the database. Supports search by name/venue and filtering by upcoming/past.
 const Event = require('../models/Event');
 
+// Returns all events, optionally filtered by search term (name/venue) or date filter (upcoming/past).
 const getAllEvents = async ({ search, filter } = {}) => {
   const query = {};
 
@@ -20,6 +22,7 @@ const getAllEvents = async ({ search, filter } = {}) => {
   return Event.find(query).sort({ dateTime: 1 });
 };
 
+// Finds a single event by its ID. Throws 404 if not found.
 const getEventById = async (id) => {
   const event = await Event.findById(id);
   if (!event) {

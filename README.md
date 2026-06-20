@@ -1,38 +1,55 @@
 # Event Ticket Booking System
 
-A production-ready backend API for reserving and booking event tickets with double-booking prevention, countdown-based reservation expiry, and transactional consistency.
+A full-stack event ticket booking platform with authentication, real-time seat reservation, dashboard analytics, waitlist management, and PDF receipt generation.
 
 ---
 
 ## Features
 
 - **Authentication** – Register and login with JWT-based Bearer tokens; passwords hashed with bcrypt (salt rounds = 12).
-- **Event Listing** – Browse upcoming events sorted by date; fetch individual event details.
+- **Event Listing** – Browse upcoming events sorted by date; fetch individual event details and seat layout.
 - **Seat Reservation** – Select one or more seats per event; seats are locked for a configurable TTL (default 10 minutes).
 - **Booking Confirmation** – Convert a valid reservation into a confirmed booking before the timer expires.
-- **Countdown Timer** – Each reservation carries an `expiresAt` timestamp; MongoDB TTL index auto-deletes expired reservations.
+- **Countdown Timer** – Each reservation carries an `expiresAt` timestamp; a cron job releases expired seats every minute.
 - **Double Booking Prevention** – MongoDB transactions lock seat documents during reservation and booking, preventing concurrent users from claiming the same seat.
+- **Dashboard** – User dashboard with stats (active reservations, total bookings, total spent, upcoming events) and recent activity timeline.
+- **Booking History** – View all past and current bookings with status tracking (reserved / booked / expired) and seat-level details.
+- **Analytics & Insights** – Per-event and global analytics: occupancy rate, fast-selling flags, low availability detection.
+- **Waitlist** – Join a waitlist for sold-out events; duplicate entries are prevented.
+- **PDF Receipt Generation** – Download a formatted PDF receipt for any confirmed booking.
+- **Activity Logging** – Every user action (reserve, book, cancel, waitlist) is logged and visible on the dashboard.
+- **Rate Limiting** – Auth endpoints (20 req / 15 min) and general API (100 req / 15 min) protected.
+- **Dark Mode** – Toggle between light and dark themes; preference persisted in localStorage.
+- **Toast Notifications** – Non-blocking toast messages for success, error, and info feedback.
+- **Skeleton Loading** – Loading placeholders for a smooth UX during data fetching.
 
 ---
 
 ## Tech Stack
 
 **Backend**
-| Layer       | Technology |
-|-------------|------------|
-| Runtime     | Node.js    |
-| Framework   | Express    |
-| Database    | MongoDB    |
-| ODM         | Mongoose   |
+| Layer       | Technology        |
+|-------------|-------------------|
+| Runtime     | Node.js           |
+| Framework   | Express           |
+| Database    | MongoDB           |
+| ODM         | Mongoose          |
 | Auth        | jsonwebtoken + bcrypt |
 | Validation  | express-validator |
-| Security    | helmet, cors |
+| Security    | helmet, cors, express-rate-limit |
+| Logging     | morgan            |
+| PDF         | pdfkit            |
+| Scheduling  | node-cron         |
 
-**Frontend** (planned / separate repository)
-| Layer       | Technology |
-|-------------|------------|
-| Framework   | React      |
-| HTTP Client | Axios      |
+**Frontend**
+| Layer       | Technology     |
+|-------------|----------------|
+| Framework   | React 18       |
+| Build Tool  | Vite           |
+| Routing     | react-router-dom |
+| HTTP Client | Axios          |
+| PDF         | jspdf + jspdf-autotable |
+| Styling     | CSS Modules    |
 
 ---
 
@@ -70,8 +87,10 @@ cd client
 npm install
 
 # Start the development server
-npm start
+npm run dev
 ```
+
+The Vite dev server runs on `http://localhost:5173` and proxies `/api` requests to the backend at `http://localhost:3000`.
 
 ### Environment variables
 
@@ -92,7 +111,7 @@ RESERVATION_TTL_MINUTES=10
 | Variable                  | Default  | Description                            |
 |---------------------------|----------|----------------------------------------|
 | `PORT`                    | `3000`   | Server port                            |
-| `NODE_ENV`                | —        | Controls error verbosity               |
+| `NODE_ENV`                | —        | Controls error verbosity & log format  |
 | `MONGODB_URI`             | —        | MongoDB connection string              |
 | `JWT_SECRET`              | —        | Secret key for signing JWTs            |
 | `JWT_EXPIRES_IN`          | `7d`     | JWT lifetime (e.g. `7d`, `1h`)        |
@@ -108,7 +127,7 @@ RESERVATION_TTL_MINUTES=10
 GET /api/health
 ```
 
-Response: `{ "status": "ok", "timestamp": "2026-06-20T..." }`
+Response: `{ "success": true, "message": "OK", "data": { "status": "ok", "timestamp": "..." } }`
 
 ### Authentication
 
@@ -129,8 +148,12 @@ POST /api/auth/login
 **Response** (both):
 ```json
 {
-  "user": { "_id": "...", "name": "John Doe", "email": "john@example.com" },
-  "token": "eyJhbGci..."
+  "success": true,
+  "message": "Success",
+  "data": {
+    "user": { "_id": "...", "name": "John Doe", "email": "john@example.com" },
+    "token": "eyJhbGci..."
+  }
 }
 ```
 
@@ -138,7 +161,7 @@ POST /api/auth/login
 
 ```
 GET /api/events              → list all events (sorted by date)
-GET /api/events/:id           → get a single event
+GET /api/events/:id           → get a single event with seat summary
 ```
 
 ### Reservation (requires Bearer token)
@@ -189,15 +212,53 @@ Authorization: Bearer <token>
 }
 ```
 
+### Dashboard (requires Bearer token)
+
+```
+GET /api/dashboard
+Authorization: Bearer <token>
+```
+
+Returns stats (active reservations, total bookings, total spent, upcoming events), recent activities, and upcoming events.
+
+### Booking History (requires Bearer token)
+
+```
+GET /api/bookings/history           → list all bookings with status
+GET /api/bookings/history/:id        → get booking detail with seats
+GET /api/bookings/history/:id/receipt → download PDF receipt
+```
+
+### Analytics
+
+```
+GET /api/analytics             → global occupancy & fast-selling flags
+GET /api/analytics/:id          → per-event breakdown (total, available, reserved, booked, occupancy %)
+```
+
+### Waitlist
+
+```
+POST /api/waitlist
+```
+
+**Body:**
+```json
+{
+  "email": "user@example.com",
+  "eventId": "64f..."
+}
+```
+
 ---
 
 ## Assumptions
 
 1. **Seats are pre-created** – The seed script generates a fixed set of seats per event. Users may only reserve seats that already exist.
-2. **One user, one reservation** – A user can hold multiple reservations simultaneously across different events.
+2. **One user, multiple reservations** – A user can hold reservations across different events simultaneously.
 3. **No payment gateway** – Booking confirmation is a logical operation; no real payment is processed.
-4. **Frontend is separate** – The API is fully headless; a React frontend (or any client) consumes it via HTTP.
-5. **Server-reliable clock** – Reservation expiry is evaluated server-side; client-side countdowns are purely cosmetic.
+4. **Server-reliable clock** – Reservation expiry is evaluated server-side; client-side countdowns are purely cosmetic.
+5. **Price per seat** – Each seat may carry an individual price (defaults to 0 in the seed); total amount is computed by summing seat prices.
 
 ---
 
@@ -223,20 +284,13 @@ await session.commitTransaction();
 
 ### How double booking is prevented
 
-Double booking is prevented at two levels:
+Double booking is prevented at three levels:
 
-1. **Transactional isolation** – As described above, both `reservationService.reserveSeats` and `bookingService.confirmBooking` run inside MongoDB transactions. The transaction acquires the necessary locks on the Seat documents, so concurrent operations are serialized.
+1. **Transactional isolation** – Both `reservationService.reserveSeats` and `bookingService.confirmBooking` run inside MongoDB transactions. The transaction acquires the necessary locks on the Seat documents, so concurrent operations are serialized.
 
 2. **State validation before write** – Before updating a seat's status, the service explicitly checks that all target seats are currently `available` (during reservation) or `reserved` (during confirmation). If any seat is in an unexpected state, the operation aborts with a meaningful error.
 
-```javascript
-const unavailable = seats.filter(
-  (s) => s.status === 'reserved' || s.status === 'booked'
-);
-if (unavailable.length > 0) {
-  throw new AppError(`Seats already taken: ${numbers}`, 409);
-}
-```
+3. **Cron-based reconciliation** – A node-cron job runs every minute, finds expired reservations, and atomically releases their seats back to `available` within a transaction.
 
 ### How reservation expiry works
 
@@ -246,18 +300,24 @@ Each reservation document carries an `expiresAt` field set to `Date.now() + RESE
 reservationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 ```
 
-MongoDB's background TTL monitor automatically deletes documents whose `expiresAt` has passed. Additionally, when a user attempts to confirm a booking, the `bookingService` performs an explicit expiry check:
+In addition to the TTL index, a **cron job** (`src/jobs/cron.js`) runs every minute and explicitly releases seats whose reservations have expired:
+
+```javascript
+const expired = await Reservation.find({ expiresAt: { $lte: now } }).lean();
+// Atomically release seats back to 'available'
+```
+
+When a user attempts to confirm a booking, the `bookingService` also performs an explicit expiry check, releasing seats and deleting the reservation if expired:
 
 ```javascript
 if (new Date() > reservation.expiresAt) {
-  // Release seats back to 'available'
   await Seat.updateMany(..., { status: 'available' }, { session });
   await Reservation.findByIdAndDelete(reservationId).session(session);
   throw new AppError('Reservation has expired. Please reserve again.', 410);
 }
 ```
 
-This dual approach ensures expired reservations are cleaned up automatically *and* handled gracefully during the booking flow.
+This triple approach (TTL index + cron job + explicit check) guarantees expired reservations are cleaned up promptly and never confirmed.
 
 ---
 
@@ -268,12 +328,12 @@ event-booking-system/
 │
 ├── .env                         # Environment variables
 ├── .gitignore
-├── package.json
+├── package.json                 # Backend dependencies & scripts
 │
 ├── scripts/
 │   └── seed.js                  # Seeds events + seats into MongoDB
 │
-├── src/
+├── src/                         # Backend source
 │   ├── server.js                # Entry point
 │   ├── app.js                   # Express configuration + route mounting
 │   │
@@ -284,33 +344,112 @@ event-booking-system/
 │   │   ├── User.js              # User schema (name, email, password)
 │   │   ├── Event.js             # Event schema (name, date, venue, seats)
 │   │   ├── Seat.js              # Seat schema (eventId, seatNumber, status)
-│   │   └── Reservation.js       # Reservation schema (+ TTL index)
+│   │   ├── Reservation.js       # Reservation schema (+ TTL index)
+│   │   ├── Waitlist.js          # Waitlist schema (email, eventId)
+│   │   └── Activity.js          # Activity log schema (userId, type, eventId)
 │   │
 │   ├── routes/
 │   │   ├── auth.js              # POST /register, /login
 │   │   ├── events.js            # GET /, /:id
 │   │   ├── reservations.js      # POST /
-│   │   └── bookings.js          # POST /
+│   │   ├── bookings.js          # POST /
+│   │   ├── dashboard.js         # GET /
+│   │   ├── bookingsHistory.js   # GET /, /:id, /:id/receipt
+│   │   ├── analytics.js         # GET /, /:id
+│   │   └── waitlist.js          # POST /
 │   │
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   ├── eventController.js
 │   │   ├── reservationController.js
-│   │   └── bookingController.js
+│   │   ├── bookingController.js
+│   │   ├── dashboardController.js
+│   │   ├── bookingHistoryController.js
+│   │   ├── analyticsController.js
+│   │   ├── receiptController.js
+│   │   └── waitlistController.js
 │   │
 │   ├── services/
-│   │   ├── authService.js       # Business logic: register, login, JWT
-│   │   ├── eventService.js      # Business logic: list / get events
+│   │   ├── authService.js        # Register, login, JWT generation
+│   │   ├── eventService.js       # List / get events
+│   │   ├── seatService.js        # Get seats by event
 │   │   ├── reservationService.js # Transactional seat reservation
-│   │   └── bookingService.js    # Transactional booking confirmation
+│   │   ├── bookingService.js     # Transactional booking confirmation
+│   │   ├── dashboardService.js   # User dashboard aggregations
+│   │   ├── bookingHistoryService.js # Booking history with status derivation
+│   │   ├── analyticsService.js   # Occupancy & event insights
+│   │   ├── receiptService.js     # PDF receipt generation (pdfkit)
+│   │   ├── waitlistService.js    # Waitlist join & count
+│   │   └── activityService.js    # Activity logging & retrieval
 │   │
 │   ├── middleware/
 │   │   ├── auth.js              # JWT verification
 │   │   ├── validate.js          # express-validator error handler
-│   │   └── errorHandler.js      # Global error handler
+│   │   ├── errorHandler.js      # Global error handler
+│   │   ├── rateLimiter.js       # Auth & API rate limiters
+│   │   └── requestLogger.js     # Morgan HTTP logger
+│   │
+│   ├── jobs/
+│   │   └── cron.js              # Expiry cleanup cron (every minute)
 │   │
 │   └── utils/
-│       └── AppError.js          # Custom error class
+│       ├── AppError.js          # Custom error class
+│       └── response.js          # Standardised JSON response helpers
+│
+├── client/                      # Frontend source
+│   ├── package.json             # Frontend dependencies
+│   ├── vite.config.js           # Vite config + API proxy
+│   ├── index.html
+│   │
+│   └── src/
+│       ├── main.jsx             # React entry point
+│       ├── App.jsx              # Layout: Navbar + Routes + Toast
+│       ├── index.css            # Global styles
+│       │
+│       ├── routes/
+│       │   └── AppRoutes.jsx    # Route definitions (public + protected)
+│       │
+│       ├── context/
+│       │   ├── AuthContext.jsx  # User auth state (login, logout, JWT)
+│       │   ├── ThemeContext.jsx # Dark/light mode toggle
+│       │   └── ToastContext.jsx # Toast notification queue
+│       │
+│       ├── hooks/
+│       │   ├── useAuth.js       # Shorthand for AuthContext
+│       │   ├── useTheme.js      # Shorthand for ThemeContext
+│       │   └── useToast.js      # Shorthand for ToastContext
+│       │
+│       ├── services/
+│       │   └── api.js           # Axios instance + all API functions
+│       │
+│       ├── utils/
+│       │   └── helpers.js       # Date formatting, error parsing
+│       │
+│       ├── pages/
+│       │   ├── Login.jsx
+│       │   ├── Register.jsx
+│       │   ├── EventList.jsx
+│       │   ├── EventDetail.jsx
+│       │   ├── SeatSelection.jsx
+│       │   ├── BookingConfirmation.jsx
+│       │   ├── Dashboard.jsx
+│       │   ├── BookingHistory.jsx
+│       │   └── BookingDetail.jsx
+│       │
+│       └── components/
+│           ├── Navbar.jsx
+│           ├── ProtectedRoute.jsx
+│           ├── EventCard.jsx
+│           ├── SeatGrid.jsx
+│           ├── Timer.jsx
+│           ├── Toast.jsx
+│           ├── Loader.jsx
+│           ├── Skeleton.jsx
+│           ├── EmptyState.jsx
+│           ├── DarkModeToggle.jsx
+│           ├── ActivityTimeline.jsx
+│           ├── ProgressBar.jsx
+│           └── ExpiredModal.jsx
 ```
 
 ---
@@ -319,31 +458,33 @@ event-booking-system/
 
 - **Payment Integration** – Add Stripe / Razorpay for real payment processing before booking confirmation.
 - **Email Notifications** – Send confirmation emails (and reminders for expiring reservations) via Nodemailer or SendGrid.
-- **Pagination & Filtering** – Add query params (`?page=1&limit=20`, `?venue=...`) to the events endpoint.
-- **Rate Limiting** – Protect auth and reservation endpoints with `express-rate-limit`.
+- **Pagination & Filtering** – Add query params (`?page=1&limit=20`, `?venue=...`, `?date=...`) to events and booking history endpoints.
 - **Refresh Tokens** – Issue short-lived access tokens + long-lived refresh tokens for better security.
-- **Cancellation / Refund** – Allow users to cancel bookings and release seats.
+- **Cancellation / Refund** – Allow users to cancel bookings and release seats with optional refund flow.
 - **Admin Panel** – CRUD endpoints for managing events, viewing all bookings, and overriding reservations.
-- **Docker Compose** – Containerise the API + MongoDB for one-command local development.
+- **Docker Compose** – Containerise the API + MongoDB + frontend for one-command local development.
 - **E2E Tests** – Add Cypress or Playwright tests that exercise the full reserve → countdown → book flow.
 - **WebSocket Seat Updates** – Push real-time seat availability changes to connected clients during the reservation window.
+- **Multiple Event Categories** – Support tiered seating (VIP, Standard, Economy) with different pricing.
 
 ---
 
 ## Screenshots
 
-> *Screenshots will be added once the frontend is implemented and integrated with the API.*
+> *Screenshots will be added here once the UI is finalised.*
 
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/health` | Health check response |
-| `POST /api/auth/register` | User registration request/response |
-| `POST /api/auth/login` | Login request with JWT response |
-| `GET /api/events` | List of events in JSON |
-| `POST /api/reserve` | Seat reservation with `expiresAt` |
-| `POST /api/bookings` | Confirmed booking response |
-| `409 Conflict` | Double-booking prevention error |
-| `410 Gone` | Expired reservation error |
+| Page | Description |
+|------|-------------|
+| Event List | Browse all upcoming events with dates and venues |
+| Event Detail | View event info and seat layout |
+| Seat Selection | Interactive seat grid with availability colouring |
+| Booking Confirmation | Countdown timer + confirm/cancel actions |
+| Dashboard | Stats cards, activity timeline, upcoming events |
+| Booking History | List of past/current bookings with status badges |
+| Booking Detail | Seat-level details and PDF receipt download |
+| Login / Register | Auth forms with validation feedback |
+| Dark Mode | Full application dark theme |
+| Receipt PDF | Generated PDF receipt preview |
 
 ---
 

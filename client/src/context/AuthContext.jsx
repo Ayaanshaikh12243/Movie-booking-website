@@ -1,7 +1,12 @@
+// Manages user authentication state (login/logout). Persists the token and user info
+// in localStorage so the session survives page refreshes.
+
 import { createContext, useState, useEffect, useCallback } from 'react';
 
+// React context that holds auth data (user, token, loading, isAuthenticated).
 export const AuthContext = createContext(null);
 
+// Provides authentication state and actions (login, logout) to all children components.
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);

@@ -1,3 +1,6 @@
+// Defines every route in the app. Public routes (event list, login, register) are open;
+// booking, dashboard, and seat-selection pages are wrapped in ProtectedRoute to require login.
+
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from '../components/ProtectedRoute';
 import Login from '../pages/Login';
@@ -10,6 +13,7 @@ import Dashboard from '../pages/Dashboard';
 import BookingHistory from '../pages/BookingHistory';
 import BookingDetail from '../pages/BookingDetail';
 
+// Component that renders the route configuration. Any unknown path redirects to home.
 export default function AppRoutes() {
   return (
     <Routes>

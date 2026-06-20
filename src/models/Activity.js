@@ -1,3 +1,6 @@
+// This file defines the Activity schema and model for MongoDB.
+// It logs user actions (reservation, booking, cancellation, waitlist) for history.
+
 const mongoose = require('mongoose');
 
 const activitySchema = new mongoose.Schema({

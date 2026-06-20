@@ -1,6 +1,8 @@
+// Provides event analytics: seat occupancy, availability, reserved/booked counts, and fast-selling flags.
 const Seat = require('../models/Seat');
 const Event = require('../models/Event');
 
+// Returns seat breakdown and occupancy percentage for a single event.
 const getEventAnalytics = async (eventId) => {
   const seats = await Seat.find({ eventId });
   const total = seats.length;
@@ -12,6 +14,7 @@ const getEventAnalytics = async (eventId) => {
   return { total, available, reserved, booked, occupancy };
 };
 
+// Returns analytics for every event, flagging fast-selling and low-availability events.
 const getAllEventsAnalytics = async () => {
   const events = await Event.find().sort({ dateTime: 1 });
   const results = [];

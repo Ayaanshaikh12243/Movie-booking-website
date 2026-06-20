@@ -1,3 +1,4 @@
+// Handles user registration and login. Creates JWT tokens for authenticated sessions.
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const AppError = require('../utils/AppError');
@@ -8,6 +9,7 @@ const generateToken = (userId) => {
   });
 };
 
+// Creates a new user account and returns a JWT token.
 const register = async ({ name, email, password }) => {
   const existingUser = await User.findOne({ email });
   if (existingUser) {
@@ -20,6 +22,7 @@ const register = async ({ name, email, password }) => {
   return { user, token };
 };
 
+// Authenticates a user with email/password and returns a JWT token.
 const login = async ({ email, password }) => {
   const user = await User.findOne({ email });
   if (!user) {

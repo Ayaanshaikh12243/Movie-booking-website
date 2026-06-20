@@ -1,7 +1,10 @@
+// Modal that appears when a seat reservation expires. Shows a message and auto-redirects
+// to the events page after 4 seconds, or the user can click "Go to Events" immediately.
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './ExpiredModal.module.css';
 
+// Overlay modal with expiration message and redirect options.
 export default function ExpiredModal({ show }) {
   const navigate = useNavigate();
 

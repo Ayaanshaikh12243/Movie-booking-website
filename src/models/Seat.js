@@ -1,3 +1,6 @@
+// This file defines the Seat schema and model for MongoDB.
+// It stores individual seats linked to an event, with status, category, and price.
+
 const mongoose = require('mongoose');
 
 const seatSchema = new mongoose.Schema({

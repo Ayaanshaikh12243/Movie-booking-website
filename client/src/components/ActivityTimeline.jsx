@@ -1,3 +1,5 @@
+// Vertical timeline showing recent user activity (reservations, bookings, cancellations, waitlist).
+// Each entry displays an icon, type, event name, seat numbers, and timestamp.
 import { formatShortDate, formatTime } from '../utils/helpers';
 import styles from './ActivityTimeline.module.css';
 
@@ -8,6 +10,7 @@ const icons = {
   waitlist: '⏳',
 };
 
+// Renders a list of activity items in reverse-chronological order with icons and details.
 export default function ActivityTimeline({ activities = [] }) {
   if (activities.length === 0) {
     return <p className={styles.empty}>No recent activity.</p>;

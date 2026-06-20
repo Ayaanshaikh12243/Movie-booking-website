@@ -1,9 +1,11 @@
+// Retrieves a user's booking and reservation history, including seat details, status, and pricing.
 const mongoose = require('mongoose');
 const Seat = require('../models/Seat');
 const Reservation = require('../models/Reservation');
 const Event = require('../models/Event');
 const AppError = require('../utils/AppError');
 
+// Returns all reservations for a user with enriched event/seat data and computed status.
 const getBookingHistory = async (userId) => {
   const reservations = await Reservation.find({ userId })
     .populate('eventId', 'name dateTime venue totalSeats')
@@ -53,6 +55,7 @@ const getBookingHistory = async (userId) => {
   return history;
 };
 
+// Returns detailed info for a single reservation, including seat status and total price.
 const getBookingDetail = async (userId, reservationId) => {
   const reservation = await Reservation.findOne({ _id: reservationId, userId })
     .populate('eventId', 'name dateTime venue totalSeats')

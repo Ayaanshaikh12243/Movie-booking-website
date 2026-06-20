@@ -1,3 +1,6 @@
+// Login page - lets users sign in with email and password.
+// Redirects authenticated users away from this page.
+// Shows validation errors and API error messages via toast.
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -6,6 +9,7 @@ import { authAPI } from '../services/api';
 import { getErrorMessage } from '../utils/helpers';
 import styles from './Login.module.css';
 
+// Main component that renders the login form and handles submission.
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
   const { addToast } = useToast();
